@@ -1,0 +1,24 @@
+const express = require('express');
+const bodyParser = require('body-parser');
+
+// Import places routes from the routes folder
+const placesRoutes = require('./routes/places-routes');
+
+
+const app = express();
+
+// /api/places is a prefix for all the routes defined in places-routes.js. This means that if a request is made to '/api/places', it will be handled by the routes defined in places-routes.js.
+app.use('/api/places',placesRoutes); // This means that if a request is made to '/api/places', it will be handled by the routes defined in places-routes.js.
+
+//Error Handling
+// this function will be executed if any middlewares above will yield an error.
+app.use((error, req, res, next) => {
+    if (res.headerSent) {
+        return next(error);  //it is important to check if the response headers have already been sent. If they have, it means that a response has already been sent to the client, and we should not attempt to send another response. In this case, we call next(error) to pass the error to the next error handling middleware.
+    }
+    res.status(error.code || 500); //if the error object has a code property, we use that as the status code for the response. If not, we default to a status code of 500, which indicates an internal server error.
+    res.json({ message: error.message || 'An unknown error occurred!' }); //we send a JSON response with a message property. If the error object has a message property, we use that as the message. If not, we default to a generic error message.
+
+});
+
+app.listen(5000);
