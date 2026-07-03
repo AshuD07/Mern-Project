@@ -3,12 +3,21 @@ const bodyParser = require('body-parser');
 
 // Import places routes from the routes folder
 const placesRoutes = require('./routes/places-routes');
+const HttpError = require('./models/http-error');
 
 
 const app = express();
 
+app.use(bodyParser.json());
+
 // /api/places is a prefix for all the routes defined in places-routes.js. This means that if a request is made to '/api/places', it will be handled by the routes defined in places-routes.js.
 app.use('/api/places',placesRoutes); // This means that if a request is made to '/api/places', it will be handled by the routes defined in places-routes.js.
+
+app.use((req,res,next) =>{
+ const errror = new HttpError('Could not find this route', 404);
+ throw error;
+}); //this error will be thrown if the request is made to a route that is not defined in the application. 
+// This middleware function will be executed if none of the routes defined above it match the incoming request. It creates a new instance of the HttpError class with a message and a status code of 404 (Not Found) and throws it. This will trigger the error handling middleware defined below.
 
 //Error Handling
 // this function will be executed if any middlewares above will yield an error.

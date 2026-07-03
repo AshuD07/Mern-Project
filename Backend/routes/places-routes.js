@@ -9,6 +9,15 @@ const router = express.Router(); // this line creates a new router object using 
 router.get('/:pid', placesControllers.getPlaceById);
 
 // getting a place by userId:
-router.get('/user/:uid', placesControllers.getPlaceByUserId );
+router.get('/user/:uid', placesControllers.getPlaceByUserId);
+
+router.post('/', placesControllers.CreatePlace); //reason why no route is added after '/' is because we are creating a new place and we don't need to specify an id for it. The id will be generated automatically when the place is created. The post request is made to the root of the router, which is '/api/places' in this case.
+//this is a post request hence when we type api/places in browser it will not work because browser only makes get requests. Postman is used to make post requests.
+// in postman we can select post request and type api/places in the url and then in the body we can select raw and json and then we can send the data in json format.
+// This data will be sent to the server in the body of the request, and we can access it using req.body in the CreatePlace controller function.
+// but when you restart the server, the data will be lost because we are not storing it in a database. We are just storing it in a variable in the server's memory. When the server restarts, the variable is reset and the data is lost.
+
+router.patch('/:pid' );
+router.delete('/:pid');
 
 module.exports = router; //exports the router object so it can be mounted by app.js.

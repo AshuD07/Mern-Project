@@ -1,4 +1,5 @@
 const HttpError = require('../models/http-error');
+const uuid = require('uuid');
 
 
 const DUMMY_PLACES = [{
@@ -60,7 +61,29 @@ const getPlaceByUserId = (req, res, next) => {
     res.json({ place });
 }
 
+const CreatePlace = (req, res, next) => {
+    const {title, description, coordinates, address, creator} = req.body; //requested data is sent in the body of the request, and we can access it using req.body. The destructuring assignment syntax allows us to extract specific properties from the req.body object and assign them to variables with the same names. This makes it easier to work with the data and improves code readability.
+    //above line is shortcut for this writing to every property: const title = req.body.title;
+
+    const CreatedPlace = {
+        id: uuid(),
+        title,          //what we are doning here is creating a new object called CreatedPlace and assigning values to its properties using the shorthand syntax.
+        description,    // Instead of writing title: title, description: description, etc., we can simply write title, description, coordinates, address, and creator. 
+        location: coordinates, 
+        address,
+        creator
+    };
+
+    DUMMY_PLACES.push(CreatedPlace);  //data is stored in the DUMMY_PLACES array. The push method is used to add the CreatedPlace object to the end of the DUMMY_PLACES array. This simulates storing the new place in a database or data structure.
+
+    res.status(201).json({place: CreatedPlace}); //this line sends a response back to the client with a status code of 201 (Created) and a JSON object containing the newly created place. 
+    // The res.status(201) sets the HTTP status code to 201, indicating that a new resource has been successfully created. The res.json({place: CreatedPlace}) sends the CreatedPlace object as a JSON response to the client, allowing them to see the details of the newly created place.
+}
+
+
+
 // for single exports: module.exports
 // for multiple: 
 exports.getPlaceById = getPlaceById;
 exports.getPlaceByUserId = getPlaceByUserId;
+exports.CreatePlace = CreatePlace;
