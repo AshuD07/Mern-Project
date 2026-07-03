@@ -2,7 +2,7 @@ const HttpError = require('../models/http-error');
 const uuid = require('uuid');
 
 
-const DUMMY_PLACES = [{
+let DUMMY_PLACES = [{
     id:'p1',
     title: 'Empire State Building',
     description: 'One of the most famous buildings in the US',
@@ -80,10 +80,36 @@ const CreatePlace = (req, res, next) => {
     // The res.status(201) sets the HTTP status code to 201, indicating that a new resource has been successfully created. The res.json({place: CreatedPlace}) sends the CreatedPlace object as a JSON response to the client, allowing them to see the details of the newly created place.
 }
 
+const updatePlace = (req, res, next) => {
+    const { title, description } = req.body;
+    const placeId = req.params.pid;  // accepting id from url 
 
+    // the logic behind the updation is that we will save the updated data in a new variable called updatedPlace and then we will replace the old data with the new data in the DUMMY_PLACES array. 
+    // This way we can update the data without losing the old data.
+    // spread operator is used to create a new object with the same properties as the old object, and then we can overwrite the properties that we want to update. This way we can keep the old data intact and only update the properties that we want to change.
+    const updatedPlace = { ...DUMMY_PLACES.find(p => p.id === placeId)};
+    const placeIndex = DUMMY_PLACES.findIndex(p => p.id === placeId); //findIndex method is used to find the index of the place object in the DUMMY_PLACES array that matches the provided placeId. This index will be used to update the specific place in the array.
+    updatedPlace.title = title;
+    updatedPlace.description = description;
+
+    DUMMY_PLACES[placeIndex] = updatedPlace; //replace the old index with updated place
+
+    res.status(200).json({place: updatedPlace});
+};
+
+// the filter method returs a new array. if we return true for a specific element, that element will be included in the new array. if we return false, that element will be excluded from the new array.
+const deletePlace = (req, res, next) => {
+    const placeId = req.params.pid;
+    DUMMY_PLACES = DUMMY_PLACES.filter(p => p.id !== placeId);
+    res.status(200).json({message: 'DEleted'})
+};
+// p => p.id !== placeId means that we are checking if the id of the place is not equal to the placeId that we want to delete.
+//  If it is not equal, we return true and that place will be included in the new array. If it is equal, we return false and that place will be excluded from the new array.
 
 // for single exports: module.exports
 // for multiple: 
 exports.getPlaceById = getPlaceById;
 exports.getPlaceByUserId = getPlaceByUserId;
 exports.CreatePlace = CreatePlace;
+exports.updatePlace = updatePlace;
+exports.deletePlace = deletePlace;

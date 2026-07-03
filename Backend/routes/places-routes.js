@@ -17,7 +17,7 @@ router.post('/', placesControllers.CreatePlace); //reason why no route is added 
 // This data will be sent to the server in the body of the request, and we can access it using req.body in the CreatePlace controller function.
 // but when you restart the server, the data will be lost because we are not storing it in a database. We are just storing it in a variable in the server's memory. When the server restarts, the variable is reset and the data is lost.
 
-router.patch('/:pid' );
-router.delete('/:pid');
+router.patch('/:pid', placesControllers.updatePlace);
+router.delete('/:pid', placesControllers.deletePlace);
 
 module.exports = router; //exports the router object so it can be mounted by app.js.
