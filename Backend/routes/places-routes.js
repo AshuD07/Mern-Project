@@ -9,7 +9,7 @@ const router = express.Router(); // this line creates a new router object using 
 router.get('/:pid', placesControllers.getPlaceById);
 
 // getting a place by userId:
-router.get('/user/:uid', placesControllers.getPlaceByUserId);
+router.get('/user/:uid', placesControllers.getPlacesByUserId);
 
 router.post('/', placesControllers.CreatePlace); //reason why no route is added after '/' is because we are creating a new place and we don't need to specify an id for it. The id will be generated automatically when the place is created. The post request is made to the root of the router, which is '/api/places' in this case.
 //this is a post request hence when we type api/places in browser it will not work because browser only makes get requests. Postman is used to make post requests.

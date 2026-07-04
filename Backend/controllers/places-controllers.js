@@ -42,14 +42,16 @@ const getPlaceById = (req, res, next) => { //get method takes two arguments: the
    //the get request consists response, it is necessary to send a response back to the client after handling a GET request. 
 }
 
-const getPlaceByUserId = (req, res, next) => {
+const getPlacesByUserId = (req, res, next) => {
     const userId = req.params.uid;
     
-    const place = DUMMY_PLACES.find(p =>{
+    const places = DUMMY_PLACES.filter(p =>{
         return p.creator === userId;
     });
+    // using DUMMY_PLACES.filter() is used instead of DUMMY_PLACES.find() because we want to retrieve all the places created by a specific user, not just the first one. 
+    // The filter method returns a new array containing all the elements that satisfy the provided condition (in this case, where the creator property matches the userId). This allows us to get all the places associated with a particular user.
 
-    if(!place) {
+    if(!places || places.length === 0) {
     //    const error = new Error('Could not find a place for the provided user id.');
     //    error.code = 404;
     //    return next(error); // next is used instead of throw error because we want to pass the error to the next middleware function for centralized error handling. This allows us to handle errors in a consistent way across the application.
@@ -58,7 +60,7 @@ const getPlaceByUserId = (req, res, next) => {
     return next(new HttpError('Could not find a place for the provided id', 404))
     }
 
-    res.json({ place });
+    res.json({ places });
 }
 
 const CreatePlace = (req, res, next) => {
@@ -109,7 +111,7 @@ const deletePlace = (req, res, next) => {
 // for single exports: module.exports
 // for multiple: 
 exports.getPlaceById = getPlaceById;
-exports.getPlaceByUserId = getPlaceByUserId;
+exports.getPlacesByUserId = getPlacesByUserId;
 exports.CreatePlace = CreatePlace;
 exports.updatePlace = updatePlace;
 exports.deletePlace = deletePlace;

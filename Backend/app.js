@@ -3,6 +3,7 @@ const bodyParser = require('body-parser');
 
 // Import places routes from the routes folder
 const placesRoutes = require('./routes/places-routes');
+const usersRoutes = require('./routes/users-routes');
 const HttpError = require('./models/http-error');
 
 
@@ -12,6 +13,9 @@ app.use(bodyParser.json());
 
 // /api/places is a prefix for all the routes defined in places-routes.js. This means that if a request is made to '/api/places', it will be handled by the routes defined in places-routes.js.
 app.use('/api/places',placesRoutes); // This means that if a request is made to '/api/places', it will be handled by the routes defined in places-routes.js.
+
+app.use('/api/users', usersRoutes);
+
 
 app.use((req,res,next) =>{
  const errror = new HttpError('Could not find this route', 404);
