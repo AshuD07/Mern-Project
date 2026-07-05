@@ -16,6 +16,12 @@ const getUsers = (req,res,next) => {
 };
 
 const signup = (req, res, next) => {
+    const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            console.log(errors);  // in terminal it shows what error actually occureed.
+            throw new HttpError('Invalid inputs passed, please check input', 422);
+    }
+
     const { name, email, password } = req.body;
     
     // Check if the user already exists in the DUMMY_PLACES array

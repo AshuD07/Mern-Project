@@ -1,6 +1,8 @@
+const { ExpressValidator } = require('express-validator');
 const HttpError = require('../models/http-error');
 const uuid = require('uuid');
 
+const { validationResult } = require('express-validator');
 
 let DUMMY_PLACES = [{
     id:'p1',
@@ -64,6 +66,12 @@ const getPlacesByUserId = (req, res, next) => {
 }
 
 const CreatePlace = (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        console.log(errors);  // in terminal it shows what error actually occureed.
+        throw new HttpError('Invalid inputs passed, please check input', 422);
+    }
+
     const {title, description, coordinates, address, creator} = req.body; //requested data is sent in the body of the request, and we can access it using req.body. The destructuring assignment syntax allows us to extract specific properties from the req.body object and assign them to variables with the same names. This makes it easier to work with the data and improves code readability.
     //above line is shortcut for this writing to every property: const title = req.body.title;
 
@@ -83,6 +91,12 @@ const CreatePlace = (req, res, next) => {
 }
 
 const updatePlace = (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        console.log(errors);  // in terminal it shows what error actually occureed.
+        throw new HttpError('Invalid inputs passed, please check input', 422);
+    }
+
     const { title, description } = req.body;
     const placeId = req.params.pid;  // accepting id from url 
 
@@ -102,6 +116,12 @@ const updatePlace = (req, res, next) => {
 // the filter method returs a new array. if we return true for a specific element, that element will be included in the new array. if we return false, that element will be excluded from the new array.
 const deletePlace = (req, res, next) => {
     const placeId = req.params.pid;
+
+    if (!DUMMY_PLACES.find(p => p.id === placeId)) {
+        throw new HttpError('Could not find a place for that id.', 404);
+    }
+
+
     DUMMY_PLACES = DUMMY_PLACES.filter(p => p.id !== placeId);
     res.status(200).json({message: 'DEleted'})
 };
