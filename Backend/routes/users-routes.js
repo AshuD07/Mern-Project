@@ -8,8 +8,8 @@ const { validationResult } = require('express-validator');
 router.get('/', usersController.getUsers);
 
 router.post('/signup', [
-    check(name).not.isEmpty(),
-    check('email').normalizeEmail() .isEmail(),
+    check('name').not().isEmpty(),
+    check('email').normalizeEmail().isEmail(),
     check('password').isLength({min: 6})
 ],usersController.signup);
 

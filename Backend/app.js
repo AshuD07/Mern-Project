@@ -1,5 +1,6 @@
 const express = require('express');
 const bodyParser = require('body-parser');
+const mongoose = require('mongoose');
 
 // Import places routes from the routes folder
 const placesRoutes = require('./routes/places-routes');
@@ -34,4 +35,12 @@ app.use((error, req, res, next) => {
 
 });
 
-app.listen(5000);
+mongoose
+.connect('mongodb+srv://CapAshu:ashu123@cluster0.vkeoiya.mongodb.net/places?appName=Cluster0')
+.then(() =>{    //if connection successful start backend server 
+    app.listen(5000);
+})
+.catch(err =>{
+    console.log(err);
+});
+ 
