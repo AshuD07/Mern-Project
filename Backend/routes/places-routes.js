@@ -6,12 +6,13 @@ const { check } = require('express-validator'); // this line imports the 'check'
 
 const router = express.Router(); // this line creates a new router object using the Express Router class. A router is a way to define routes for your application, allowing you to handle different HTTP requests (like GET, POST, etc.) for specific paths.
 
+// getting a place by userId:
+router.get('/user/:uid', placesControllers.getPlacesByUserId);
+
 // '/:pid' is a route parameter that allows you to capture a value from the URL. In this case, it represents the ID of a place. When a GET request is made to '/api/places/:pid', the value of ':pid' will be accessible in the request object (req.params.pid). This allows you to retrieve specific data based on the provided ID.
 // there can br multiple p1,p2,p3....so instead of separate /:p1,/:p2,.. we use /:pid to capture any place id dynamically.
 router.get('/:pid', placesControllers.getPlaceById);
 
-// getting a place by userId:
-router.get('/user/:uid', placesControllers.getPlacesByUserId);
 
 // we can add multiple middlewares to a route by passing them as an array. In this case, we are using the 'check' function from 'express-validator' to validate the incoming request data for the 'title' field. If the validation fails, an error will be thrown and the request will not proceed to the controller function.
 router.post('/', [

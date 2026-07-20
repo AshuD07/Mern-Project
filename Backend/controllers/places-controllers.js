@@ -3,6 +3,7 @@ const HttpError = require('../models/http-error');
 const uuid = require('uuid');
 
 const { validationResult } = require('express-validator');
+const Place = require('../models/place');
 
 let DUMMY_PLACES = [{
     id:'p1',
@@ -16,12 +17,19 @@ let DUMMY_PLACES = [{
     creator: 'u1'
 }]
 
-const getPlaceById = (req, res, next) => { //get method takes two arguments: the path and a callback function. The path '/' means that this route will be triggered when a GET request is made to the root URL of the router. The callback function takes three parameters: req (the request object), res (the response object), and next (a function to pass control to the next middleware).
+const getPlaceById = async (req, res, next) => { //get method takes two arguments: the path and a callback function. The path '/' means that this route will be triggered when a GET request is made to the root URL of the router. The callback function takes three parameters: req (the request object), res (the response object), and next (a function to pass control to the next middleware).
                                          //get is used to handle HTTP GET requests, which are typically used to retrieve data from the server. In this case, when a GET request is made to the root URL of the router, the callback function will be executed.
    const placeId = req.params.pid; // simply explaining that this line retrieves the value of the route parameter ':pid' from the request object (req.params) and assigns it to the variable placeId. This allows you to access the specific place ID that was provided in the URL when making the GET request.
-   const place = DUMMY_PLACES.find(p => { //this line uses the find method on the DUMMY_PLACES array to search for a place object that matches the provided placeId. The find method takes a callback function that is executed for each element in the array until it finds a match. In this case, it checks if the id property of each place object (p.id) is equal to the placeId.
-    return p.id === placeId;
-   });
+
+   let place;
+   try{
+       place = await Place.findById(placeId);
+   } catch (err) {
+    const error = new HttpError(
+        'Something went wrong, could not find a place.', 500
+    );
+    return next(error);
+   }
 
    //Error handling
 //    if (!place) {
@@ -36,20 +44,27 @@ const getPlaceById = (req, res, next) => { //get method takes two arguments: the
     // throw error;
 
     //Using https-error.js 
-    throw new HttpError('Could not find a place for the provided id', 404);
+    const error = new HttpError('Could not find a place for the provided id', 404);
+    return next(error);
    }
 
-   res.json({place: place});  
+   res.json({place: place.toObject( {getters: true} ) });  //this line sends a JSON response back to the client with the place data. The place.toObject({ getters: true }) method converts the Mongoose document (place) into a plain JavaScript object, and the { getters: true } option ensures that any virtual properties defined in the schema are included in the output. The resulting object is then wrapped in another object with a key of place, which is sent as the response.
 
    //the get request consists response, it is necessary to send a response back to the client after handling a GET request. 
 }
 
-const getPlacesByUserId = (req, res, next) => {
+const getPlacesByUserId = async (req, res, next) => {
     const userId = req.params.uid;
     
-    const places = DUMMY_PLACES.filter(p =>{
-        return p.creator === userId;
-    });
+    let places;
+    try{
+         places = await Place.find({ creator: userId });
+    } catch(err) {
+        const error = new HttpError(
+            'Fetching Places Failed!', 500
+        )
+        return next(error);
+    }
     // using DUMMY_PLACES.filter() is used instead of DUMMY_PLACES.find() because we want to retrieve all the places created by a specific user, not just the first one. 
     // The filter method returns a new array containing all the elements that satisfy the provided condition (in this case, where the creator property matches the userId). This allows us to get all the places associated with a particular user.
 
@@ -62,35 +77,40 @@ const getPlacesByUserId = (req, res, next) => {
     return next(new HttpError('Could not find a place for the provided id', 404))
     }
 
-    res.json({ places });
+    res.json({ places: places.map(place => place.toObject({ getters: true })) });
 }
 
-const CreatePlace = (req, res, next) => {
+const CreatePlace = async (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
         console.log(errors);  // in terminal it shows what error actually occureed.
         throw new HttpError('Invalid inputs passed, please check input', 422);
     }
 
-    const {title, description, coordinates, address, creator} = req.body; //requested data is sent in the body of the request, and we can access it using req.body. The destructuring assignment syntax allows us to extract specific properties from the req.body object and assign them to variables with the same names. This makes it easier to work with the data and improves code readability.
-    //above line is shortcut for this writing to every property: const title = req.body.title;
+    const { title, description, address, creator, location, coordinates } = req.body; // requested data is sent in the body of the request.
+    const placeLocation = location || coordinates; // support both `location` and `coordinates` payloads.
 
-    const CreatedPlace = {
-        id: uuid(),
-        title,          //what we are doning here is creating a new object called CreatedPlace and assigning values to its properties using the shorthand syntax.
-        description,    // Instead of writing title: title, description: description, etc., we can simply write title, description, coordinates, address, and creator. 
-        location: coordinates, 
+    const CreatedPlace = new Place({
+        title,
+        description,
         address,
+        location: placeLocation,
+        image: 'https://images.unsplash.com/photo-1508094214466-708a7d21c5c0?q=80&w=1161&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
         creator
-    };
+    });
 
-    DUMMY_PLACES.push(CreatedPlace);  //data is stored in the DUMMY_PLACES array. The push method is used to add the CreatedPlace object to the end of the DUMMY_PLACES array. This simulates storing the new place in a database or data structure.
+    try{  
+      await CreatedPlace.save(); //this line saves the newly created place document to the database. The save() method is provided by Mongoose and is used to persist the document in the MongoDB collection associated with the Place model. When this line is executed, Mongoose will insert the new place into the database, making it available for future retrieval and manipulation.
+    } catch (err) {
+    console.error(err);
+    return next(err);
+ }
 
     res.status(201).json({place: CreatedPlace}); //this line sends a response back to the client with a status code of 201 (Created) and a JSON object containing the newly created place. 
     // The res.status(201) sets the HTTP status code to 201, indicating that a new resource has been successfully created. The res.json({place: CreatedPlace}) sends the CreatedPlace object as a JSON response to the client, allowing them to see the details of the newly created place.
 }
 
-const updatePlace = (req, res, next) => {
+const updatePlace = async (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
         console.log(errors);  // in terminal it shows what error actually occureed.
@@ -103,27 +123,58 @@ const updatePlace = (req, res, next) => {
     // the logic behind the updation is that we will save the updated data in a new variable called updatedPlace and then we will replace the old data with the new data in the DUMMY_PLACES array. 
     // This way we can update the data without losing the old data.
     // spread operator is used to create a new object with the same properties as the old object, and then we can overwrite the properties that we want to update. This way we can keep the old data intact and only update the properties that we want to change.
-    const updatedPlace = { ...DUMMY_PLACES.find(p => p.id === placeId)};
-    const placeIndex = DUMMY_PLACES.findIndex(p => p.id === placeId); //findIndex method is used to find the index of the place object in the DUMMY_PLACES array that matches the provided placeId. This index will be used to update the specific place in the array.
-    updatedPlace.title = title;
-    updatedPlace.description = description;
+    // const updatedPlace = { ...DUMMY_PLACES.find(p => p.id === placeId)};
+    // const placeIndex = DUMMY_PLACES.findIndex(p => p.id === placeId); //findIndex method is used to find the index of the place object in the DUMMY_PLACES array that matches the provided placeId. This index will be used to update the specific place in the array.
 
-    DUMMY_PLACES[placeIndex] = updatedPlace; //replace the old index with updated place
+    let place;
+    try {
+        place = await Place.findById(placeId);
+    } catch (err) {
+        const error = new HttpError(
+            'Something went wrong, Could not update place.', 500
+        );
+        return nex(error);
+    }
 
-    res.status(200).json({place: updatedPlace});
+    place.title = title;
+    place.description = description;
+
+    // storing the updated place
+    try{
+        await place.save();
+    } catch {
+            const error = new HttpError(
+            'Something went wrong, Could not update place.', 500
+        );
+        return nex(error);
+    }
+
+    res.status(200).json({place: place.toObject({ getters: true }) });
 };
 
 // the filter method returs a new array. if we return true for a specific element, that element will be included in the new array. if we return false, that element will be excluded from the new array.
-const deletePlace = (req, res, next) => {
+const deletePlace = async (req, res, next) => {
     const placeId = req.params.pid;
 
-    if (!DUMMY_PLACES.find(p => p.id === placeId)) {
-        throw new HttpError('Could not find a place for that id.', 404);
+    let place;
+    try{
+        place = await Place.findById(placeId);
+    } catch (err) {
+        const error = new HttpError(
+            'Something went wrong! Could not delete.', 500
+        );
+        return next(error);
     }
 
-
-    DUMMY_PLACES = DUMMY_PLACES.filter(p => p.id !== placeId);
-    res.status(200).json({message: 'DEleted'})
+    try{ //remove method is used to delete the place from the database. 
+       await place.deleteOne();
+    } catch (err) {
+        const error = new HttpError(
+            'Something went wrong! Could not delete.', 500
+        );
+        return next(error);
+    }
+    res.status(200).json({message: 'Deleted'})
 };
 // p => p.id !== placeId means that we are checking if the id of the place is not equal to the placeId that we want to delete.
 //  If it is not equal, we return true and that place will be included in the new array. If it is equal, we return false and that place will be excluded from the new array.
