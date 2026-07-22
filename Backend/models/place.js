@@ -11,8 +11,8 @@ const placeSchema = new schema({
         lat: { type: Number, required: true },
         lng: { type: Number, required: true },
     },
-    creator: { type: String, required: true }
-});
+    creator: { type: mongoose.Types.ObjectId, required: true, ref: 'User' }  //ref: 'User' means that the creator field is a reference to the User model. it establishes a relationship between the Place model and the User model, allowing you to associate a place with a specific user in the database. The value of the creator field will be an ObjectId that corresponds to the _id of a user document in the users collection.
+}); // 'mongoose.Types.ObjectId' is a special type provided by Mongoose that represents a unique identifier for documents in MongoDB. In this case, it is used to reference the User model, allowing you to associate a place with a specific user.
 
 module.exports = mongoose.model('Place', placeSchema);
 

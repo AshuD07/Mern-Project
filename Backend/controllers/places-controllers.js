@@ -4,6 +4,9 @@ const uuid = require('uuid');
 
 const { validationResult } = require('express-validator');
 const Place = require('../models/place');
+const User = require('../models/user');
+
+const mongoose = require('mongoose');
 
 let DUMMY_PLACES = [{
     id:'p1',
@@ -99,8 +102,33 @@ const CreatePlace = async (req, res, next) => {
         creator
     });
 
+    //checking if the user exists or not. if the user does not exist, we will not allow the user to create a place.
+    let user;
+    try{
+        user = await User.findById(creator);
+    } catch(err) {
+        const error = new HttpError(
+            'creating place failed, please try again.', 500
+        );
+        return next(error);
+    }
+    if(!user){
+        const error = new HttpError(
+            'Could not find user for provided Id', 404
+        )
+        return next(error);
+    }
+    console.log(user);
+
+    // Using transactions to ensure that both the place creation and the user update (adding the place to the user's places array) are treated as a single atomic operation. 
+    // This means that either both operations succeed, or neither does, maintaining data consistency.
     try{  
-      await CreatedPlace.save(); //this line saves the newly created place document to the database. The save() method is provided by Mongoose and is used to persist the document in the MongoDB collection associated with the Place model. When this line is executed, Mongoose will insert the new place into the database, making it available for future retrieval and manipulation.
+        const sess = await mongoose.startSession();
+        sess.startTransaction();
+        await CreatedPlace.save({ session: sess });
+        user.places.push(CreatedPlace);
+        await user.save({ session: sess });
+        await sess.commitTransaction();
     } catch (err) {
     console.error(err);
     return next(err);
@@ -114,7 +142,9 @@ const updatePlace = async (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
         console.log(errors);  // in terminal it shows what error actually occureed.
-        throw new HttpError('Invalid inputs passed, please check input', 422);
+        return next(
+        new HttpError('Invalid inputs passed, please check input', 422)
+        );
     }
 
     const { title, description } = req.body;

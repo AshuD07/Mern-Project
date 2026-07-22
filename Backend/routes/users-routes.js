@@ -2,8 +2,7 @@ const express = require('express')
 const router = express.Router();
 
 const usersController = require('../controllers/users-controller');
-const { check } = require('express-validator')
-const { validationResult } = require('express-validator');
+const { check } = require('express-validator');
 
 router.get('/', usersController.getUsers);
 
