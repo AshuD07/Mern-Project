@@ -8,18 +8,6 @@ const User = require('../models/user');
 
 const mongoose = require('mongoose');
 
-let DUMMY_PLACES = [{
-    id:'p1',
-    title: 'Empire State Building',
-    description: 'One of the most famous buildings in the US',
-    location: {
-        lat: 40.7484474,
-        lng: -73.9871516
-    },
-    address: '20 W 34th St, New York, NY 10001',
-    creator: 'u1'
-}]
-
 const getPlaceById = async (req, res, next) => { //get method takes two arguments: the path and a callback function. The path '/' means that this route will be triggered when a GET request is made to the root URL of the router. The callback function takes three parameters: req (the request object), res (the response object), and next (a function to pass control to the next middleware).
                                          //get is used to handle HTTP GET requests, which are typically used to retrieve data from the server. In this case, when a GET request is made to the root URL of the router, the callback function will be executed.
    const placeId = req.params.pid; // simply explaining that this line retrieves the value of the route parameter ':pid' from the request object (req.params) and assigns it to the variable placeId. This allows you to access the specific place ID that was provided in the URL when making the GET request.
@@ -33,26 +21,12 @@ const getPlaceById = async (req, res, next) => { //get method takes two argument
     );
     return next(error);
    }
-
-   //Error handling
-//    if (!place) {
-//      return res
-//             .status(404)
-//             .json({message: 'Could not find a place for provided id.'});
-//    }
-
    if (!place) {
-    // const error = new Error('Could not find a place for the provided id.');
-    // error.code = 404;
-    // throw error;
-
-    //Using https-error.js 
     const error = new HttpError('Could not find a place for the provided id', 404);
     return next(error);
    }
 
    res.json({place: place.toObject( {getters: true} ) });  //this line sends a JSON response back to the client with the place data. The place.toObject({ getters: true }) method converts the Mongoose document (place) into a plain JavaScript object, and the { getters: true } option ensures that any virtual properties defined in the schema are included in the output. The resulting object is then wrapped in another object with a key of place, which is sent as the response.
-
    //the get request consists response, it is necessary to send a response back to the client after handling a GET request. 
 }
 
@@ -68,15 +42,7 @@ const getPlacesByUserId = async (req, res, next) => {
         )
         return next(error);
     }
-    // using DUMMY_PLACES.filter() is used instead of DUMMY_PLACES.find() because we want to retrieve all the places created by a specific user, not just the first one. 
-    // The filter method returns a new array containing all the elements that satisfy the provided condition (in this case, where the creator property matches the userId). This allows us to get all the places associated with a particular user.
-
     if(!places || places.length === 0) {
-    //    const error = new Error('Could not find a place for the provided user id.');
-    //    error.code = 404;
-    //    return next(error); // next is used instead of throw error because we want to pass the error to the next middleware function for centralized error handling. This allows us to handle errors in a consistent way across the application.
-
-    // using http-error.js
     return next(new HttpError('Could not find a place for the provided id', 404))
     }
 
@@ -86,7 +52,7 @@ const getPlacesByUserId = async (req, res, next) => {
 const CreatePlace = async (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        console.log(errors);  // in terminal it shows what error actually occureed.
+        console.log(errors);  
         throw new HttpError('Invalid inputs passed, please check input', 422);
     }
 
@@ -150,12 +116,6 @@ const updatePlace = async (req, res, next) => {
     const { title, description } = req.body;
     const placeId = req.params.pid;  // accepting id from url 
 
-    // the logic behind the updation is that we will save the updated data in a new variable called updatedPlace and then we will replace the old data with the new data in the DUMMY_PLACES array. 
-    // This way we can update the data without losing the old data.
-    // spread operator is used to create a new object with the same properties as the old object, and then we can overwrite the properties that we want to update. This way we can keep the old data intact and only update the properties that we want to change.
-    // const updatedPlace = { ...DUMMY_PLACES.find(p => p.id === placeId)};
-    // const placeIndex = DUMMY_PLACES.findIndex(p => p.id === placeId); //findIndex method is used to find the index of the place object in the DUMMY_PLACES array that matches the provided placeId. This index will be used to update the specific place in the array.
-
     let place;
     try {
         place = await Place.findById(placeId);
@@ -188,7 +148,7 @@ const deletePlace = async (req, res, next) => {
 
     let place;
     try{
-        place = await Place.findById(placeId);
+        place = await Place.findById(placeId).populate('creator'); // populate method is used to get the user data from the user collection. it will replace the creator id with the actual user data.
     } catch (err) {
         const error = new HttpError(
             'Something went wrong! Could not delete.', 500
@@ -196,8 +156,21 @@ const deletePlace = async (req, res, next) => {
         return next(error);
     }
 
-    try{ //remove method is used to delete the place from the database. 
-       await place.deleteOne();
+    // if the place does not exist, we will return an error.
+    if(!place) {
+        const error = new HttpError(
+            'Could not find place for this Id', 404
+        );
+        return next(error);
+    }
+
+    try{  //with transactions, we can ensure that both the place deletion and the user update (removing the place from the user's places array) are treated as a single atomic operation. This means that either both operations succeed, or neither does, maintaining data consistency.
+        const sess = await mongoose.startSession();
+        sess.startTransaction();
+        await place.deleteOne({ session: sess });   //Deletes the place inside the transaction.
+        place.creator.places.pull(place);       //Removes the place ID from the user's places array in memory.
+        await place.creator.save({ session: sess }); //Saves the updated user document inside the same transaction.
+        await sess.commitTransaction();   //Place is deleted. && User's places array is updated.
     } catch (err) {
         const error = new HttpError(
             'Something went wrong! Could not delete.', 500
@@ -206,8 +179,6 @@ const deletePlace = async (req, res, next) => {
     }
     res.status(200).json({message: 'Deleted'})
 };
-// p => p.id !== placeId means that we are checking if the id of the place is not equal to the placeId that we want to delete.
-//  If it is not equal, we return true and that place will be included in the new array. If it is equal, we return false and that place will be excluded from the new array.
 
 // for single exports: module.exports
 // for multiple: 

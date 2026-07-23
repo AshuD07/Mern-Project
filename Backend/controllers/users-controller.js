@@ -1,16 +1,8 @@
-const { v4: uuidv4 } = require('uuid');
 const { validationResult } = require('express-validator');
 
 const HttpError = require('../models/http-error');
 
 const User = require('../models/user');
-
-let DUMMY_PLACES = [{
-    id: 'u1',
-    name: 'Ashu Dhay',
-    email: 'ashu@d.com',
-    password: '100'
-}];
 
 const getUsers = async (req,res,next) => {
     let users;
@@ -28,7 +20,7 @@ const getUsers = async (req,res,next) => {
 const signup = async (req, res, next) => {
     const errors = validationResult(req);
         if (!errors.isEmpty()) {
-            console.log(errors);  // in terminal it shows what error actually occureed.
+            console.log(errors);  
              return next(
                  new HttpError('Invalid inputs passed, please check input', 422)
              );
