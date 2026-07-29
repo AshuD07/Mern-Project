@@ -56,14 +56,14 @@ const CreatePlace = async (req, res, next) => {
         throw new HttpError('Invalid inputs passed, please check input', 422);
     }
 
-    const { title, description, address, creator, location, coordinates } = req.body; // requested data is sent in the body of the request.
-    const placeLocation = location || coordinates; // support both `location` and `coordinates` payloads.
+    const { title, description, address, creator, location } = req.body; // requested data is sent in the body of the request.
+    
 
     const CreatedPlace = new Place({
         title,
         description,
         address,
-        location: placeLocation,
+        location,
         image: 'https://images.unsplash.com/photo-1508094214466-708a7d21c5c0?q=80&w=1161&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
         creator
     });
