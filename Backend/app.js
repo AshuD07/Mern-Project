@@ -12,6 +12,15 @@ const app = express();
 
 app.use(bodyParser.json());
 
+app.use((req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader(
+        "Access-Control-Allow-Headers", 
+        "Origin, X-Requested-With, Content-Type, Accept, Authorization" );
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE')
+    next();
+})
+
 // /api/places is a prefix for all the routes defined in places-routes.js. This means that if a request is made to '/api/places', it will be handled by the routes defined in places-routes.js.
 app.use('/api/places',placesRoutes); // This means that if a request is made to '/api/places', it will be handled by the routes defined in places-routes.js.
 
@@ -19,7 +28,7 @@ app.use('/api/users', usersRoutes);
 
 
 app.use((req,res,next) =>{
- const errror = new HttpError('Could not find this route', 404);
+ const error = new HttpError('Could not find this route', 404);
  throw error;
 }); //this error will be thrown if the request is made to a route that is not defined in the application. 
 // This middleware function will be executed if none of the routes defined above it match the incoming request. It creates a new instance of the HttpError class with a message and a status code of 404 (Not Found) and throws it. This will trigger the error handling middleware defined below.
@@ -36,7 +45,7 @@ app.use((error, req, res, next) => {
 });
 
 mongoose
-.connect('mongodb+srv://CapAshu:ashu123@cluster0.vkeoiya.mongodb.net/places?appName=Cluster0')
+.connect('mongodb+srv://CapAshu:ashu123@cluster0.vkeoiya.mongodb.net/mern?appName=Cluster0')
 .then(() =>{    //if connection successful start backend server 
     app.listen(5000);
 })
