@@ -1,0 +1,22 @@
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import Users from './user/pages/Users';
+import NewPlaces from './places/pages/NewPlaces';
+
+const App = () => {
+  return (
+    <Router>
+      <Routes>  // instead of SWITCH
+        <Route path="/" element={<Users />} />
+        <Route path="/places/new" element={<NewPlaces />} />
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    </Router>
+  );
+};
+
+export default App;
+
+// ❌ v5: <Switch>     // ✅ v6: <Routes>
+// ❌ v5: <Redirect to="/" />       // ✅ v6: <Route path="*" element={<Navigate to="/" />} />
+// ❌ v5: exact     // ✅ v6: (no need)
