@@ -14,6 +14,7 @@ import {
 import { useForm } from "../../shared/Hooks/form-hook";
 import { AuthContext } from "../../shared/Context/auth-context";
 import { useHttpClient } from "../../shared/Hooks/http-hook";
+import ImageUpload from "../../shared/components/FormElements/ImageUpload";
 
 const Auth = () => {
   const auth = useContext(AuthContext); //this is used to access the authcontext in the Auth component. we can use this to check if the user is logged in or not and also to login and logout the user.
@@ -44,6 +45,7 @@ const Auth = () => {
           // name is undefined because we are removing the name input field from the form and we are not passing any value for it.
           ...formState.inputs,
           name: undefined,
+          image:undefined
         },
         formState.inputs.email.isValid && formState.inputs.password.isValid,
       ); //this line is used to set the form validity based on the email and password input fields. If both are valid then the form is valid otherwise it is invalid.
@@ -56,6 +58,10 @@ const Auth = () => {
             value: "",
             isValid: false,
           },
+          image: {
+            value: null,
+            isValid: false
+          }
         },
         false,
       );
@@ -70,6 +76,8 @@ const Auth = () => {
 
   const authSubmitHandler = async (event) => {
     event.preventDefault();
+
+    console.log(formState.inputs);
 
     if (isLoginMode) {
       try{
@@ -127,6 +135,8 @@ const Auth = () => {
           />
         )}
 
+        {!isLoginMode && <ImageUpload center id="image" onInput={inputHandler} />}
+
         <Input
           element="input"
           id="email"
@@ -148,7 +158,7 @@ const Auth = () => {
         />
 
         <Button type="submit" disabled={!formState.isValid}>
-          LOGIN
+          {isLoginMode ? 'LOGIN' : 'SIGN UP'}
         </Button>
       </form>
 
