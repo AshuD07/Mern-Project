@@ -26,6 +26,8 @@ const signup = async (req, res, next) => {
              );
     }
 
+
+
     const { name, email, password } = req.body;
     
     // Check if the user already exists 
@@ -50,7 +52,7 @@ const signup = async (req, res, next) => {
     const createdUser = new User({
         name, 
         email, 
-        image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800', 
+        image: req.file.path, 
         password, 
         places: []
     });

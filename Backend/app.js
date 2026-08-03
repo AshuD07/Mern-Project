@@ -1,3 +1,5 @@
+const fs = require('fs');
+
 const express = require('express');
 const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
@@ -36,6 +38,12 @@ app.use((req,res,next) =>{
 //Error Handling
 // this function will be executed if any middlewares above will yield an error.
 app.use((error, req, res, next) => {
+    if(req.file){
+        fs.unlink(req.file.path, () =>{
+            console.log(err);
+        });
+    }
+
     if (res.headerSent) {
         return next(error);  //it is important to check if the response headers have already been sent. If they have, it means that a response has already been sent to the client, and we should not attempt to send another response. In this case, we call next(error) to pass the error to the next error handling middleware.
     }
