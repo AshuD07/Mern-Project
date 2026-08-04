@@ -1,6 +1,7 @@
 const express = require('express'); // this line imports the Express library, which is a web application framework for Node.js. It allows you to create web servers and APIs easily.
 
 const placesControllers = require('../controllers/places-controllers');
+const fileUpload = require('../middleware/file-upload');
 
 const { check } = require('express-validator'); // this line imports the 'check' function from the 'express-validator' library. This function is used to validate incoming request data, ensuring that it meets certain criteria before being processed by the server.
 
@@ -15,7 +16,9 @@ router.get('/:pid', placesControllers.getPlaceById);
 
 
 // we can add multiple middlewares to a route by passing them as an array. In this case, we are using the 'check' function from 'express-validator' to validate the incoming request data for the 'title' field. If the validation fails, an error will be thrown and the request will not proceed to the controller function.
-router.post('/', [
+router.post('/', 
+    fileUpload.single('image'),
+    [
     check('title').not().isEmpty(), 
     check('description').isLength({min: 5}),
     check('address').not().isEmpty() ] 

@@ -1,3 +1,5 @@
+const fs = require('fs');
+
 const { ExpressValidator } = require('express-validator');
 const HttpError = require('../models/http-error');
 const uuid = require('uuid');
@@ -42,8 +44,8 @@ const getPlacesByUserId = async (req, res, next) => {
         )
         return next(error);
     }
-    if(!places || places.length === 0) {
-    return next(new HttpError('Could not find a place for the provided id', 404))
+    if(!places) {
+        return next(new HttpError('Fetching places failed, please try again later.', 500));
     }
 
     res.json({ places: places.map(place => place.toObject({ getters: true })) });
@@ -56,15 +58,24 @@ const CreatePlace = async (req, res, next) => {
         throw new HttpError('Invalid inputs passed, please check input', 422);
     }
 
-    const { title, description, address, creator, location } = req.body; // requested data is sent in the body of the request.
-    
+    const { title, description, address, creator } = req.body; // requested data is sent in the body of the request.
+    let location;
+    if (req.body.location) {
+        try {
+            location = typeof req.body.location === 'string'
+                ? JSON.parse(req.body.location)
+                : req.body.location;
+        } catch {
+            location = undefined;
+        }
+    }
 
     const CreatedPlace = new Place({
         title,
         description,
         address,
         location,
-        image: 'https://images.unsplash.com/photo-1508094214466-708a7d21c5c0?q=80&w=1161&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+        image: req.file.path,
         creator
     });
 
@@ -164,6 +175,8 @@ const deletePlace = async (req, res, next) => {
         return next(error);
     }
 
+    const imagePath = place.image;
+
     try{  //with transactions, we can ensure that both the place deletion and the user update (removing the place from the user's places array) are treated as a single atomic operation. This means that either both operations succeed, or neither does, maintaining data consistency.
         const sess = await mongoose.startSession();
         sess.startTransaction();
@@ -177,6 +190,11 @@ const deletePlace = async (req, res, next) => {
         );
         return next(error);
     }
+
+    fs.unlink(imagePath, err => {
+        console.log(err);
+    })
+
     res.status(200).json({message: 'Deleted'})
 };
 

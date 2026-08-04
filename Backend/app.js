@@ -1,4 +1,5 @@
 const fs = require('fs');
+const path = require('path');
 
 const express = require('express');
 const bodyParser = require('body-parser');
@@ -13,6 +14,9 @@ const HttpError = require('./models/http-error');
 const app = express();
 
 app.use(bodyParser.json());
+
+app.use('/uploads/images', express.static(path.join('uploads', 'images'))); // this line of code is used to serve static files from the 'uploads/images' directory. 
+// This means that any files in that directory can be accessed directly via a URL. For example, if there is an image file named 'example.jpg' in the 'uploads/images' directory, it can be accessed at 'http://localhost:5000/uploads/images/example.jpg'. 
 
 app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", "*");

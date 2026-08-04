@@ -11,6 +11,7 @@ import { useHttpClient } from '../../shared/Hooks/http-hook';
 import { AuthContext } from '../../shared/Context/auth-context';
 import ErrorModal from '../../shared/components/UIElements/ErrorModal';
 import LoadingSpinner from '../../shared/components/UIElements/LoadingSpinner';
+import ImageUpload from '../../shared/components/FormElements/ImageUpload';
 
 // ready made forms available on formik website, we can use them to create forms in our application.
 
@@ -34,6 +35,10 @@ const NewPlaces = () => {   //title,description,address is initialInputs and isV
     address: {
       value: '',
       isValid: false
+    },
+    image:{
+    value: null,
+    isValid: false
     }
   },
   false
@@ -45,20 +50,20 @@ const NewPlaces = () => {   //title,description,address is initialInputs and isV
     event.preventDefault();
     try{
       const coordinates = await geocodeAddress(formState.inputs.address.value);
-    await sendRequest('http://localhost:5000/api/places', 'POST', 
-      JSON.stringify({
-        title: formState.inputs.title.value,
-        description: formState.inputs.description.value,
-        address: formState.inputs.address.value,
-        creator: auth.userId,
-        location: coordinates
-      }),
-      { 'Content-Type': 'application/json' }
-    )
-    history.push('/');
-  } catch (err) {
-    console.log(err);
-  }
+      const formData = new FormData();
+      formData.append('title', formState.inputs.title.value);
+      formData.append('description', formState.inputs.description.value);
+      formData.append('address', formState.inputs.address.value);
+      formData.append('location', JSON.stringify(coordinates));
+      formData.append('creator', auth.userId);
+      formData.append('image', formState.inputs.image.value);
+      
+      await sendRequest('http://localhost:5000/api/places', 'POST', 
+        formData);
+      history.push('/');
+    } catch (err) {
+      console.log(err);
+    }
   };
 
 
@@ -93,9 +98,12 @@ const NewPlaces = () => {   //title,description,address is initialInputs and isV
     errorText="please enter a valid address."
     onInput = {InputHandler}
     />
+
+    <ImageUpload id="image" onInput={InputHandler} errorText="Please provide an Image."/>
+
     <Button type="submit" disabled={!formState.isValid}>
             ADD PLACE
-          </Button>
+    </Button>
   </form>
   </React.Fragment>
   )

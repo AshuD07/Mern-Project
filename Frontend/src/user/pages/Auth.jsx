@@ -95,11 +95,16 @@ const Auth = () => {
 
       }else {
       try {
+        const imageFile = formState.inputs.image?.value;
+        if (!imageFile) {
+          throw new Error('Please select an image before signing up.');
+        }
+
         const formData = new FormData();
         formData.append('email', formState.inputs.email.value);
         formData.append('name', formState.inputs.name.value);
         formData.append('password', formState.inputs.password.value);
-        formData.append('image', formState.inputs.image.value);
+        formData.append('image', imageFile);
         
          const responseData = await sendRequest("http://localhost:5000/api/users/signup", "POST",
           formData
@@ -130,6 +135,7 @@ const Auth = () => {
             validators={[VALIDATOR_REQUIRE()]}
             errorText="Please Enter a Name."
             onInput={inputHandler}
+            errorText="Please provide an Image."
           />
         )}
 
