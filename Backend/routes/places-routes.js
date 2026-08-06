@@ -4,6 +4,7 @@ const placesControllers = require('../controllers/places-controllers');
 const fileUpload = require('../middleware/file-upload');
 
 const { check } = require('express-validator'); // this line imports the 'check' function from the 'express-validator' library. This function is used to validate incoming request data, ensuring that it meets certain criteria before being processed by the server.
+const checkAuth = require('../middleware/check-auth');
 
 const router = express.Router(); // this line creates a new router object using the Express Router class. A router is a way to define routes for your application, allowing you to handle different HTTP requests (like GET, POST, etc.) for specific paths.
 
@@ -14,6 +15,7 @@ router.get('/user/:uid', placesControllers.getPlacesByUserId);
 // there can br multiple p1,p2,p3....so instead of separate /:p1,/:p2,.. we use /:pid to capture any place id dynamically.
 router.get('/:pid', placesControllers.getPlaceById);
 
+router.use(checkAuth); // All routes after this line are protected by the token and without authoriZAtion cannot be accessed/
 
 // we can add multiple middlewares to a route by passing them as an array. In this case, we are using the 'check' function from 'express-validator' to validate the incoming request data for the 'title' field. If the validation fails, an error will be thrown and the request will not proceed to the controller function.
 router.post('/', 

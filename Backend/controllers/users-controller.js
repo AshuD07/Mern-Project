@@ -1,4 +1,6 @@
 const { validationResult } = require('express-validator');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 
 const HttpError = require('../models/http-error');
 
@@ -48,12 +50,20 @@ const signup = async (req, res, next) => {
         return next(error);
     }
 
-    // id the user does not exist, create a new user.
+    let hashedPassword;
+    try{
+        hashedPassword = await bycrypt.hash(password, 12);
+    } catch (err) {
+        const error = new HttpError('Could not create user. Try Again', 500);
+        return next(error);
+    }
+
+    // if the user does not exist, create a new user.
     const createdUser = new User({
         name, 
         email, 
         image: req.file.path, 
-        password, 
+        password: hashedPassword, 
         places: []
     });
 
@@ -65,7 +75,22 @@ const signup = async (req, res, next) => {
         );
     }
 
-    res.status(201).json({user: createdUser.toObject({ getters: true }) }); //201 is status code for created.
+    //generating a token for the user after successful signup. The token will be used for authentication in future requests.
+    let token;
+    try{
+        token = jwt.sign(
+            { userId: createdUser.id, email: createdUser.email }, 
+            'supersecret_dont_share', 
+            {expiresIn: '1h'}
+        );
+    } catch (err) {
+        const error = new HttpError (
+            'Signing up Failed, Try Again', 500
+        );
+        return next(error);
+    }
+
+    res.status(201).json({userId: createdUser.id, email: createdUser.email, token: token}); //201 is status code for created.
     // user: createdUser is the response that will be sent back to the client after a successful signup. It contains the newly created user object, which includes the id, name, email, and password. 
     // This allows the client to have access to the user's information immediately after signing up.
 };
@@ -83,16 +108,47 @@ const login = async (req, res, next) => {
         return next(error);
     }
 
-    if(!existingUser || existingUser.password !== password) {
+    if(!existingUser) {
         const error = new HttpError(
             'Invalid Credentials!', 401
         );
         return next(error);
     }
+
+    let isValidPassword = false;
+    try{
+        isValidPassword = await bycrypt.compare(password, existingUser.password);
+    } catch (err) {
+        const error = new HttpError('Could not log you in.', 500);
+        return next(error);
+    }
+
+    if(!isValidPassword) {
+        const error = new HttpError(
+            'Invalid Credentials!', 401
+        );
+        return next(error);
+    }
+
+    let token;
+    try{
+        token = jwt.sign(
+            { userId: existingUser.id, email: existingUser.email }, 
+            'supersecret_dont_share', 
+            {expiresIn: '1h'}
+        );
+    } catch (err) {
+        const error = new HttpError (
+            'Logging In Failed, Try Again', 500
+        );
+        return next(error);
+    }
     
     res.json({
-        message: 'Logged In', 
-        user: existingUser.toObject({getters: true}) });
+        userId: existingUser.id,
+        email: existingUser.email,
+        token: token
+    });
 };
 
 exports.getUsers = getUsers;
