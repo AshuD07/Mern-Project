@@ -1,4 +1,4 @@
-import React, { useState , useCallback } from 'react'
+import React from 'react'
 import { BrowserRouter as Router, Route, Redirect, Switch } from 'react-router-dom'
 import Users from './user/pages/Users'
 import NewPlaces from './places/pages/NewPlaces'
@@ -7,7 +7,7 @@ import MainNavigation from './shared/components/Navigation/MainNavigation'
 import UpdatePlace from './places/pages/UpdatePlace'
 import Auth from './user/pages/Auth'
 import {AuthContext} from './shared/Context/auth-context'
-
+import { useAuth } from './shared/Hooks/auth-hook'
 
 const App = () => {
 //FROM 46: if 'exact is applied then the path will be rendered only when the path is exactly the same as the one specified in the route. 
@@ -25,22 +25,11 @@ const App = () => {
 // authcontext.provider is wrapped around the router so that we can access the authcontext in all the components of the application.
 // speaking in context of output it is used to provide the authentication state and functions to the entire application. It allows components to access the authentication state (isLoggedIn) and functions (login, logout) without having to pass them down through props. 
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userId, setUserId] = useState(false);
-
-  const login = useCallback((uid) => {
-    setIsLoggedIn(true);
-    setUserId(uid);
-  }, []);
-
-  const logout = useCallback(() => {
-    setIsLoggedIn(false);
-    setUserId(null);
-  }, []);
+  const { token, login, logout, userId } = useAuth();
 
   let routes;
 
-  if(isLoggedIn) {
+  if(token) {
     routes = 
       <Switch>
       <Route path="/" exact>
@@ -84,7 +73,7 @@ const App = () => {
   }
 
   return (
-    <AuthContext.Provider value={{isLoggedIn: isLoggedIn, userId: userId, login: login, logout: logout }}>
+    <AuthContext.Provider value={{isLoggedIn: !!token, token: token, userId: userId, login: login, logout: logout }}>
 
     <Router>
 

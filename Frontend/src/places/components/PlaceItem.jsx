@@ -34,7 +34,9 @@ const PlaceItem = props => {
   const confirmDeleteHandler = async () => {
     setShowConfirmModal(false);   //set false to close the modal after deleting the place
     try {
-      await sendRequest(`http://localhost:5000/api/places/${props.id}`, 'DELETE');
+      await sendRequest(`http://localhost:5000/api/places/${props.id}`, 'DELETE', null, {
+        Authorization: 'Bearer ' + auth.token
+      });
       props.onDelete(props.id);
     }catch (err) {
       console.log(err);

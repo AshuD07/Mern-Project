@@ -137,6 +137,13 @@ const updatePlace = async (req, res, next) => {
         return nex(error);
     }
 
+    if(place.creator.toString() !== req.userData.userId) {
+        const error = new HttpError(
+            'You cannot Edit this Place', 401
+        );
+        return nex(error);
+    }
+
     place.title = title;
     place.description = description;
 
@@ -173,6 +180,13 @@ const deletePlace = async (req, res, next) => {
             'Could not find place for this Id', 404
         );
         return next(error);
+    }
+
+    if(place.creator.id !== req.userData.userId){
+        const error = new HttpError(
+            'You cannot delete this place.', 401
+        );
+        return nex(error);
     }
 
     const imagePath = place.image;

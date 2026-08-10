@@ -52,7 +52,7 @@ const signup = async (req, res, next) => {
 
     let hashedPassword;
     try{
-        hashedPassword = await bycrypt.hash(password, 12);
+        hashedPassword = await bcrypt.hash(password, 12);
     } catch (err) {
         const error = new HttpError('Could not create user. Try Again', 500);
         return next(error);
@@ -73,6 +73,7 @@ const signup = async (req, res, next) => {
         const error = new HttpError (
             'Signing up Failed, Try Again', 500
         );
+        return next(error);
     }
 
     //generating a token for the user after successful signup. The token will be used for authentication in future requests.
@@ -117,7 +118,7 @@ const login = async (req, res, next) => {
 
     let isValidPassword = false;
     try{
-        isValidPassword = await bycrypt.compare(password, existingUser.password);
+        isValidPassword = await bcrypt.compare(password, existingUser.password);
     } catch (err) {
         const error = new HttpError('Could not log you in.', 500);
         return next(error);

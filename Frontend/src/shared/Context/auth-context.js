@@ -7,6 +7,7 @@ import { createContext } from "react";
 export const AuthContext =createContext({
     isLoggedIn: false, 
     userId: null,
+    token: null,
     login: () => {}, 
     logout: () => {}   
     // this means that we are creating a context with a default value of an object with isLoggedIn set to false and login and logout functions that do nothing. 

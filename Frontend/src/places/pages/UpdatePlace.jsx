@@ -64,7 +64,8 @@ const UpdatePlace = () => {
                 description: fromState.inputs.description.value
         }),
         {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + auth.token
         });
         history.push('/' + auth.userId + '/places');  //takes you back to your places page.
         } catch(err) {
