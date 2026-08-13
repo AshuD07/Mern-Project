@@ -58,7 +58,7 @@ const CreatePlace = async (req, res, next) => {
         throw new HttpError('Invalid inputs passed, please check input', 422);
     }
 
-    const { title, description, address, creator } = req.body; // requested data is sent in the body of the request.
+    const { title, description, address } = req.body; // requested data is sent in the body of the request.
     let location;
     if (req.body.location) {
         try {
@@ -76,13 +76,13 @@ const CreatePlace = async (req, res, next) => {
         address,
         location,
         image: req.file.path,
-        creator
+        creator: req.userData.userId
     });
 
     //checking if the user exists or not. if the user does not exist, we will not allow the user to create a place.
     let user;
     try{
-        user = await User.findById(creator);
+        user = await User.findById(req.userData.userId);
     } catch(err) {
         const error = new HttpError(
             'creating place failed, please try again.', 500

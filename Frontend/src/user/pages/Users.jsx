@@ -21,7 +21,7 @@ const Users = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try{
-        const responseData = await sendRequest('http://localhost:5000/api/users');
+        const responseData = await sendRequest(import.meta.env.VITE_BACKEND_URL + '/users');
     
         setLoadedUsers(responseData.users);
       } catch (err) {

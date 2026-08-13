@@ -36,7 +36,7 @@ const UpdatePlace = () => {
     useEffect(() =>{
         const fetchPlace = async () =>{
             try {
-                const responseData = await sendRequest(`http://localhost:5000/api/places/${placeId}`);
+                const responseData = await sendRequest(`${import.meta.env.VITE_BACKEND_URL}/places/${placeId}`);
                 setLoadedPlace(responseData.place);
                 setFormData({
                 title: {
@@ -59,7 +59,7 @@ const UpdatePlace = () => {
     const placeUpadateSubmitHandler = async event => {
         event.preventDefault();
         try{
-            await sendRequest(`http://localhost:5000/api/places/${placeId}`, 'PATCH', JSON.stringify({
+            await sendRequest(`${import.meta.env.VITE_BACKEND_URL}/places/${placeId}`, 'PATCH', JSON.stringify({
                 title: fromState.inputs.title.value,
                 description: fromState.inputs.description.value
         }),

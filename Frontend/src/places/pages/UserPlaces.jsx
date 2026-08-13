@@ -27,7 +27,7 @@ const UserPlaces = () => {
     useEffect(() => {
         const fetchPlaces = async () =>{
             try{
-                const responseData =  await sendRequest(`http://localhost:5000/api/places/user/${userId}`);
+                const responseData =  await sendRequest(`${import.meta.env.VITE_BACKEND_URL}/places/user/${userId}`);
                 setLoadedPlaces(responseData.places);
             } catch (err) {
                 console.log(err);

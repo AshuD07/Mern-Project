@@ -57,7 +57,7 @@ app.use((error, req, res, next) => {
 });
 
 mongoose
-.connect('mongodb+srv://CapAshu:ashu123@cluster0.vkeoiya.mongodb.net/mern?appName=Cluster0')
+.connect(`mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.vkeoiya.mongodb.net/${process.env.DB_NAME}?appName=Cluster0`)
 .then(() =>{    //if connection successful start backend server 
     app.listen(5000);
 })
